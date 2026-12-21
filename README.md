@@ -13,10 +13,12 @@ The goal of this repository is to provide a Colab notebook to run ["OpenAI's Sha
 
 The notebook lets you:
 
--   Generate 3D objects conditioned on a **text prompt** or an **image prompt**.
--   Tune `guidance scale`, `batch size`, and `render size` with interactive sliders.
--   Render animated turntable GIFs of the results, with a side-by-side comparison of the `nerf` and `stf` rendering modes.
--   Export the generated meshes as `.ply` and `.glb` files to `MyDrive/shap-e-outputs/` in your Google Drive.
+-   Generate 3D objects conditioned on a **text prompt** or an **image prompt** without overwriting the other result.
+-   Tune `guidance scale`, `batch size`, `render size`, and `seed` with interactive controls.
+-   Render animated turntable GIFs of the selected result, with a side-by-side comparison of the `nerf` and `stf` rendering modes.
+-   Export generated meshes as `.ply` and `.glb` files, locally by default or optionally to Google Drive.
+
+A CUDA GPU is recommended. The notebook falls back to CPU when CUDA is unavailable, but generation is substantially slower. Shap-E and the additional Python packages are pinned in the installation cell.
 
 ### Sample prompts
 
@@ -29,9 +31,21 @@ Try replacing the default prompt with, for example:
 
 ## Outputs
 
-After running the notebook, you will see inline animated renders of each sample. The extracted meshes are saved to Google Drive, so they persist after the Colab session ends, and can be viewed in any 3D viewer that supports `.ply` or `.glb` (GLB works in web and AR viewers).
+Each export creates a timestamped directory under `shap-e-outputs` in the current working directory. Set `use_google_drive = True` in the export cell to use `MyDrive/shap-e-outputs/` instead.
 
-# References
+Every run directory contains the generated `.ply` and `.glb` meshes and a `metadata.json` file recording the prompt or image URL, sampling and rendering settings, seed, device, Shap-E commit, and package versions. Existing runs are not overwritten.
+
+## Notebook validation
+
+Run the lightweight validation check with:
+
+```bash
+python scripts/validate_notebook.py sample_to_3d_ipynb.ipynb
+```
+
+The check validates the notebook structure and compiles its Python cells after removing IPython magic and shell lines. It does not execute the notebook, download models, or run generation. GitHub Actions runs the same check for pull requests and pushes to `main`.
+
+## References
 
 [1] Jun, Heewoo & Nichol, Alex. [*Shap-E: Generating Conditional 3D Implicit Functions*][shap-e-paper]. arXiv 2023.
 
